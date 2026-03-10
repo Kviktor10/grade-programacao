@@ -3,195 +3,202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grade de Programação | Dinâmica</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <title>Barriguda TV | Live Schedule</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-    
     <style>
-        /* Variáveis de Tema */
         :root {
-            --bg-body: #f8f9fa;
-            --bg-card: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --primary: #3b82f6;
+            --secondary: #64748b;
             --accent: #3b82f6;
-            --border: #e2e8f0;
-            --header-bg: #1e293b;
-            --header-text: #ffffff;
+            --radius: 16px;
         }
 
         [data-theme="dark"] {
-            --bg-body: #0f172a;
-            --bg-card: #1e293b;
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
+            --bg: #020617;
+            --card: #0f172a;
+            --text: #f1f5f9;
+            --primary: #38bdf8;
+            --secondary: #94a3b8;
             --accent: #38bdf8;
-            --border: #334155;
-            --header-bg: #020617;
-            --header-text: #38bdf8;
         }
 
-        * { box-sizing: border-box; transition: background 0.3s, color 0.3s; }
-
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
+            background-color: var(--bg);
+            color: var(--text);
             margin: 0;
-            padding: 40px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            padding: 0;
+            transition: all 0.3s ease;
         }
 
-        .container { width: 100%; max-width: 1100px; }
-
+        /* HEADER DINÂMICO */
         header {
+            padding: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
-            width: 100%;
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 100;
+            backdrop-filter: blur(10px);
         }
 
-        h1 { font-weight: 800; letter-spacing: -1px; margin: 0; }
+        .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -1px; color: var(--primary); }
 
-        /* Botão de Tema */
-        .theme-toggle {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--text-main);
+        /* NAVEGAÇÃO DE DIAS (Mobile/Tablet Only) */
+        .day-selector {
+            display: none;
+            overflow-x: auto;
             padding: 10px 20px;
-            border-radius: 30px;
+            gap: 10px;
+            scrollbar-width: none;
+        }
+        .day-selector::-webkit-scrollbar { display: none; }
+
+        .day-btn {
+            padding: 10px 20px;
+            background: var(--card);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            color: var(--text);
             cursor: pointer;
-            font-weight: 600;
+            font-weight: 700;
+            white-space: nowrap;
             font-size: 0.8rem;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .day-btn.active {
+            background: var(--primary);
+            color: #fff;
         }
 
-        /* Estrutura da Grade */
+        /* GRID DESKTOP */
+        .main-container { padding: 20px; max-width: 1400px; margin: 0 auto; }
+        
         .schedule-grid {
             display: grid;
-            grid-template-columns: 90px repeat(6, 1fr);
-            gap: 1px;
-            background-color: var(--border);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            grid-template-columns: 100px repeat(6, 1fr);
+            gap: 12px;
         }
 
         .grid-header {
-            background-color: var(--header-bg);
-            color: var(--header-text);
-            padding: 15px 5px;
+            background: var(--card);
+            padding: 15px;
+            border-radius: var(--radius);
+            text-align: center;
+            font-weight: 800;
             font-size: 0.7rem;
             text-transform: uppercase;
-            font-weight: 800;
-            text-align: center;
+            color: var(--secondary);
+            border: 1px solid rgba(0,0,0,0.05);
         }
 
-        .grid-cell {
-            background-color: var(--bg-card);
-            padding: 15px 10px;
-            min-height: 80px;
+        .cell {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 10px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* SUB-CARDS (A MÁGICA DENTRO DA CÉLULA) */
+        .prog-card {
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--accent);
+        }
+
+        /* CORES DINÂMICAS */
+        .c0 { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .c1 { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+        .c2 { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+
+        .time-label {
+            font-weight: 800;
+            color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            font-size: 0.85rem;
-            line-height: 1.4;
+            font-size: 0.9rem;
         }
 
-        .time-cell {
-            background-color: var(--bg-body);
-            font-weight: 700;
-            color: var(--accent);
-            border-right: 2px solid var(--accent);
-        }
-
-        /* --- RESPONSIVIDADE --- */
-
-        /* Tablet */
+        /* --- VERSÃO MOBILE/TABLET DINÂMICA --- */
         @media (max-width: 1024px) {
-            .schedule-grid {
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
-            .grid-header, .grid-cell {
-                display: inline-flex;
-                width: 160px;
-                vertical-align: top;
-            }
-            .time-cell {
-                position: sticky;
-                left: 0;
-                z-index: 5;
-                width: 90px;
-            }
-        }
-
-        /* Mobile */
-        @media (max-width: 650px) {
-            .schedule-grid {
-                display: flex;
-                flex-direction: column;
-                background: transparent;
-                border: none;
-                gap: 20px;
-            }
+            .day-selector { display: flex; }
+            .schedule-grid { display: flex; flex-direction: column; gap: 15px; }
             .grid-header { display: none; }
             
-            .grid-cell {
-                display: none; /* Esconde vazios */
-                border-radius: 8px;
-                border: 1px solid var(--border);
-                min-height: auto;
-                padding: 20px;
-                flex-direction: column;
-            }
-
-            .grid-cell:not(:empty), .time-cell { display: flex; }
-
-            .grid-cell:not(.time-cell)::before {
-                content: attr(data-day);
-                display: block;
-                font-size: 0.65rem;
-                color: var(--accent);
-                margin-bottom: 8px;
-                font-weight: 800;
-                text-transform: uppercase;
-            }
-
-            .time-cell {
-                background: var(--accent);
-                color: white;
-                width: 100% !important;
-                border: none;
-                font-size: 1.1rem;
-            }
+            /* Esconde todas as células que não são do dia selecionado */
+            .cell:not(.time-label) { display: none; }
             
-            [data-theme="dark"] .time-cell { color: #020617; }
+            /* Classe injetada via JS para mostrar o dia ativo */
+            .show-mobile { display: flex !important; margin-bottom: 20px; }
+            
+            .time-label {
+                background: var(--primary);
+                color: white;
+                padding: 5px 15px;
+                width: fit-content;
+                border-radius: 8px;
+                min-height: auto;
+            }
+        }
+
+        /* Botão Flutuante de Tema */
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border: none;
+            z-index: 1000;
         }
     </style>
 </head>
-<body data-theme="light">
+<body data-theme="dark">
 
-    <div class="container">
-        <header>
-            <h1>Programação</h1>
-            <button class="theme-toggle" onclick="toggleTheme()">Alternar Modo</button>
-        </header>
+    <header>
+        <div class="logo">BARRIGUDA TV</div>
+        <div style="font-size: 0.7rem; font-weight: 600; opacity: 0.6;">GRADE DE PROGRAMAÇÃO</div>
+    </header>
 
-        <div id="schedule" class="schedule-grid">
-            </div>
+    <div class="day-selector" id="dayNav">
+        <button class="day-btn active" onclick="filterDay(1, this)">SEG</button>
+        <button class="day-btn" onclick="filterDay(2, this)">TER</button>
+        <button class="day-btn" onclick="filterDay(3, this)">QUA</button>
+        <button class="day-btn" onclick="filterDay(4, this)">QUI</button>
+        <button class="day-btn" onclick="filterDay(5, this)">SEX</button>
+        <button class="day-btn" onclick="filterDay(6, this)">SÁB</button>
     </div>
 
+    <div class="main-container">
+        <div id="grid" class="schedule-grid"></div>
+    </div>
+
+    <button class="fab" onclick="toggleTheme()">🌓</button>
+
     <script>
-        // Dados convertidos via Python
-        const data = [
+    const data = [
   {
     "hr": "08:00",
     "seg": "",
@@ -230,12 +237,12 @@
   },
   {
     "hr": "12:00",
-    "seg": "",
-    "ter": "",
-    "qua": "",
-    "qui": "",
-    "sex": "",
-    "sab": ""
+    "seg": "------------",
+    "ter": "------------",
+    "qua": "------------",
+    "qui": "------------",
+    "sex": "------------",
+    "sab": "------------",
   },
   {
     "hr": "13:00",
@@ -311,54 +318,68 @@
   },
   {
     "hr": "21:00",
-    "seg": "",
-    "ter": "",
-    "qua": "",
-    "qui": "",
-    "sex": "",
-    "sab": ""
+    "seg": "------------",
+    "ter": "------------",
+    "qua": "------------",
+    "qui": "------------",
+    "sex": "------------",
+    "sab": "------------"
   }
 ];
-        const daysArr = ["HORÁRIO", "SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO"];
-        const container = document.getElementById('schedule');
+        const days = ["HORÁRIO", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+        const grid = document.getElementById('grid');
 
-        function renderSchedule() {
-            container.innerHTML = "";
-            
-            // Criar Headers
-            daysArr.forEach(day => {
-                const div = document.createElement('div');
-                div.className = 'grid-header';
-                div.textContent = day;
-                container.appendChild(div);
+        function render() {
+            grid.innerHTML = "";
+            days.forEach(d => {
+                const h = document.createElement('div');
+                h.className = 'grid-header';
+                h.textContent = d;
+                grid.appendChild(h);
             });
 
-            // Criar Linhas
             data.forEach(row => {
                 const cells = [row.hr, row.seg, row.ter, row.qua, row.qui, row.sex, row.sab];
-                cells.forEach((text, index) => {
-                    const div = document.createElement('div');
-                    div.className = index === 0 ? 'grid-cell time-cell' : 'grid-cell';
+                cells.forEach((content, i) => {
+                    const c = document.createElement('div');
+                    c.className = i === 0 ? 'cell time-label' : `cell d${i}`;
                     
-                    if (text && text.trim() !== "") {
-                        div.textContent = text;
-                        div.setAttribute('data-day', daysArr[index]);
-                    } else {
-                        div.textContent = ""; 
+                    if(content) {
+                        const progs = content.split('/');
+                        progs.forEach((p, pi) => {
+                            const card = document.createElement('div');
+                            card.className = `prog-card c${pi % 3}`;
+                            card.textContent = p.trim();
+                            c.appendChild(card);
+                        });
                     }
-                    container.appendChild(div);
+                    grid.appendChild(c);
                 });
+            });
+            filterDay(1, document.querySelector('.day-btn')); // Inicia na Segunda
+        }
+
+        // LÓGICA DE FILTRO DINÂMICO MOBILE
+        function filterDay(index, btn) {
+            // Remove ativo dos botões
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // No mobile, esconde todas as células e mostra apenas a do dia (d1, d2...)
+            document.querySelectorAll('.cell:not(.time-label)').forEach(c => {
+                c.classList.remove('show-mobile');
+                if(c.classList.contains(`d${index}`) && c.children.length > 0) {
+                    c.classList.add('show-mobile');
+                }
             });
         }
 
         function toggleTheme() {
-            const body = document.body;
-            const current = body.getAttribute('data-theme');
-            body.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+            const b = document.body;
+            b.setAttribute('data-theme', b.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
         }
 
-        // Inicialização
-        renderSchedule();
+        render();
     </script>
 </body>
 </html>
